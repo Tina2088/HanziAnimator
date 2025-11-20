@@ -92,7 +92,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center py-10 px-4">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center py-8 px-4 sm:py-10">
       {/* Header */}
       <header className="mb-8 text-center">
         <h1 className="text-3xl md:text-4xl font-bold text-slate-800 flex items-center justify-center gap-3">
@@ -105,19 +105,19 @@ const App: React.FC = () => {
 
       {/* Input Section */}
       <div className="w-full max-w-md bg-white p-4 rounded-xl shadow-md mb-8 border border-slate-200">
-        <form onSubmit={handleSubmit} className="flex gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={inputText}
             onChange={onInputChange}
-            className="flex-1 text-2xl p-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all text-center font-serif"
+            className="w-full sm:flex-1 text-2xl p-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all text-center font-serif"
             placeholder="输"
             maxLength={1}
           />
           <button
             type="submit"
             disabled={loading || !inputText}
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="w-full sm:w-auto justify-center bg-green-600 hover:bg-green-700 text-white px-6 py-3 sm:py-2 rounded-lg font-semibold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {loading ? (
                 <RefreshCw className="w-5 h-5 animate-spin" />
@@ -134,9 +134,9 @@ const App: React.FC = () => {
         
         {/* Left: Hanzi Canvas */}
         <div className="flex-1 w-full flex flex-col items-center">
-          <div className="relative">
+          <div className="relative max-w-full">
              {/* Status Badge */}
-             <div className={`absolute -top-4 left-1/2 transform -translate-x-1/2 px-4 py-1 rounded-full text-sm font-bold shadow-sm z-20 transition-colors ${
+             <div className={`absolute -top-4 left-1/2 transform -translate-x-1/2 px-4 py-1 rounded-full text-sm font-bold shadow-sm z-20 transition-colors whitespace-nowrap ${
                  mode === PracticeMode.QUIZ ? 'bg-blue-100 text-blue-700' : 
                  mode === PracticeMode.ANIMATE ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'
              }`}>
@@ -152,7 +152,7 @@ const App: React.FC = () => {
             />
             
             {/* Feedback Text */}
-            <div className={`mt-4 text-center font-medium text-lg h-8 transition-colors ${
+            <div className={`mt-4 text-center font-medium text-lg h-8 transition-colors px-2 ${
                 feedback.includes('哎呀') ? 'text-red-500' : 
                 feedback.includes('很棒') || feedback.includes('完成') ? 'text-green-600' : 'text-slate-600'
             }`}>
@@ -160,17 +160,17 @@ const App: React.FC = () => {
             </div>
 
             {/* Controls */}
-            <div className="flex gap-4 mt-6">
+            <div className="flex flex-wrap justify-center gap-3 mt-6 w-full px-2 sm:px-0">
                 <button 
                     onClick={handleAnimate}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-blue-500 text-white rounded-full hover:bg-blue-600 shadow-md transition-all transform active:scale-95"
+                    className="flex-1 sm:flex-none justify-center min-w-[130px] flex items-center gap-2 px-5 py-3 sm:py-2.5 bg-blue-500 text-white rounded-full hover:bg-blue-600 shadow-md transition-all transform active:scale-95"
                 >
                     <Play className="w-4 h-4" />
                     演示笔画
                 </button>
                 <button 
                     onClick={handleQuiz}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-slate-800 text-white rounded-full hover:bg-slate-900 shadow-md transition-all transform active:scale-95"
+                    className="flex-1 sm:flex-none justify-center min-w-[130px] flex items-center gap-2 px-5 py-3 sm:py-2.5 bg-slate-800 text-white rounded-full hover:bg-slate-900 shadow-md transition-all transform active:scale-95"
                 >
                     <PenTool className="w-4 h-4" />
                     开始描红
