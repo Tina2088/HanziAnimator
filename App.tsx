@@ -43,20 +43,25 @@ const App: React.FC = () => {
   };
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    // Only allow one character for simplicity in this demo, or take the first one
-    if (val.length <= 1) {
-        setInputText(val);
-    } else {
-        // If user pastes multiple chars, take the first one
-        setInputText(val.substring(0, 1));
+    // Allow full input during composition (fixing IME issues)
+    setInputText(e.target.value);
+  };
+
+  const handleBlur = () => {
+    // When focus is lost, automatically trim to the first character if needed
+    if (inputText.length > 1) {
+        setInputText(inputText.trim().charAt(0));
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputText && inputText.trim().length > 0) {
-      const char = inputText.trim()[0];
+    const trimmed = inputText.trim();
+    if (trimmed.length > 0) {
+      // Always take the first character
+      const char = trimmed.charAt(0);
+      // Update input visual to show only the character being generated
+      setInputText(char);
       setCurrentCharacter(char);
       handleGenerate(char);
     }
@@ -110,9 +115,10 @@ const App: React.FC = () => {
             type="text"
             value={inputText}
             onChange={onInputChange}
+            onBlur={handleBlur}
             className="w-full sm:flex-1 text-2xl p-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all text-center font-serif"
-            placeholder="输"
-            maxLength={1}
+            placeholder="输入汉字"
+            autoComplete="off"
           />
           <button
             type="submit"
