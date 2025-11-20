@@ -1,0 +1,5 @@
+{
+  "name": "Tina汉字笔画学习器",
+  "description": "An interactive Chinese character handwriting practice app for elementary students featuring dynamic stroke animations, tracing quizzes, and Gemini-powered educational details.",
+  "requestFramePermissions": []
+}
