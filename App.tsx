@@ -119,6 +119,9 @@ const App: React.FC = () => {
             className="w-full sm:flex-1 text-2xl p-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all text-center font-serif"
             placeholder="输入汉字"
             autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
           />
           <button
             type="submit"
@@ -236,7 +239,7 @@ const App: React.FC = () => {
       </div>
 
         <footer className="mt-12 text-slate-400 text-sm text-center">
-            <p>Gemini AI Powered • Hanzi Writer Library</p>
+            <p>© 2025 由 Tina 制作</p>
         </footer>
     </div>
   );
