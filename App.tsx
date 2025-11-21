@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PenTool, Play, RefreshCw, BookOpen, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { PenTool, Play, RefreshCw, BookOpen, AlertCircle, CheckCircle2, Volume2, Loader2 } from 'lucide-react';
 import HanziCanvas, { HanziCanvasRef } from './components/HanziCanvas';
-import { fetchHanziDetails } from './services/geminiService';
+import { fetchHanziDetails, playCharacterAudio, playSentenceAudio, playEnglishSentenceAudio } from './services/geminiService';
 import { HanziData, PracticeMode } from './types';
 
 const App: React.FC = () => {
@@ -10,6 +10,10 @@ const App: React.FC = () => {
   const [currentCharacter, setCurrentCharacter] = useState<string>('猫');
   const [hanziData, setHanziData] = useState<HanziData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [audioPlaying, setAudioPlaying] = useState<boolean>(false);
+  const [sentenceAudioPlaying, setSentenceAudioPlaying] = useState<boolean>(false);
+  const [sentenceEnAudioPlaying, setSentenceEnAudioPlaying] = useState<boolean>(false);
+  const [definitionAudioPlaying, setDefinitionAudioPlaying] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string>('点击 "开始描红" 练习');
   const [mode, setMode] = useState<PracticeMode>(PracticeMode.VIEW);
   const [mistakes, setMistakes] = useState<number>(0);
@@ -64,6 +68,55 @@ const App: React.FC = () => {
       setInputText(char);
       setCurrentCharacter(char);
       handleGenerate(char);
+    }
+  };
+
+  const handlePlayAudio = async () => {
+    if (audioPlaying || !hanziData) return;
+    setAudioPlaying(true);
+    try {
+        await playCharacterAudio(hanziData.character);
+    } catch (e) {
+        console.error("Audio playback error", e);
+    } finally {
+        // Small delay to ensure user sees the feedback even if audio is instant
+        setTimeout(() => setAudioPlaying(false), 500);
+    }
+  };
+
+  const handlePlaySentenceAudio = async () => {
+    if (sentenceAudioPlaying || !hanziData?.exampleSentence) return;
+    setSentenceAudioPlaying(true);
+    try {
+        await playSentenceAudio(hanziData.exampleSentence);
+    } catch (e) {
+        console.error("Sentence playback error", e);
+    } finally {
+        setTimeout(() => setSentenceAudioPlaying(false), 500);
+    }
+  };
+
+  const handlePlaySentenceEnAudio = async () => {
+    if (sentenceEnAudioPlaying || !hanziData?.exampleSentenceEn) return;
+    setSentenceEnAudioPlaying(true);
+    try {
+        await playEnglishSentenceAudio(hanziData.exampleSentenceEn);
+    } catch (e) {
+        console.error("Sentence En playback error", e);
+    } finally {
+        setTimeout(() => setSentenceEnAudioPlaying(false), 500);
+    }
+  };
+
+  const handlePlayDefinitionAudio = async () => {
+    if (definitionAudioPlaying || !hanziData?.definition) return;
+    setDefinitionAudioPlaying(true);
+    try {
+        await playEnglishSentenceAudio(hanziData.definition);
+    } catch (e) {
+        console.error("Definition playback error", e);
+    } finally {
+        setTimeout(() => setDefinitionAudioPlaying(false), 500);
     }
   };
 
@@ -206,26 +259,75 @@ const App: React.FC = () => {
                     <>
                         <div className="flex items-baseline justify-between border-b border-slate-100 pb-3">
                             <span className="text-slate-500 text-sm">拼音</span>
-                            <span className="text-2xl font-bold text-slate-800 font-mono">{hanziData.pinyin}</span>
+                            <div className="flex items-center gap-2">
+                                <span className="text-2xl font-bold text-slate-800 font-mono">{hanziData.pinyin}</span>
+                                <button 
+                                    onClick={handlePlayAudio}
+                                    disabled={audioPlaying}
+                                    className="p-1.5 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-200"
+                                    title="播放读音"
+                                    aria-label="播放拼音读音"
+                                >
+                                    {audioPlaying ? (
+                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                    ) : (
+                                        <Volume2 className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
                         </div>
                         
                         <div className="space-y-1">
-                             <span className="text-slate-500 text-xs uppercase tracking-wider font-semibold">释义</span>
+                             <div className="flex items-center justify-between">
+                                <span className="text-slate-500 text-xs uppercase tracking-wider font-semibold">释义</span>
+                                <button 
+                                    onClick={handlePlayDefinitionAudio}
+                                    disabled={definitionAudioPlaying}
+                                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors focus:outline-none"
+                                    title="朗读释义 (英文)"
+                                    aria-label="朗读英文释义"
+                                >
+                                    {definitionAudioPlaying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+                                </button>
+                             </div>
                              <p className="text-slate-700 leading-relaxed text-sm">
                                 {hanziData.definition}
                              </p>
                         </div>
 
                         <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-100">
-                             <span className="flex items-center gap-1 text-yellow-700 text-xs font-bold mb-1">
-                                <CheckCircle2 className="w-3 h-3" /> 例句
-                             </span>
+                             <div className="flex justify-between items-start mb-2">
+                                <span className="flex items-center gap-1 text-yellow-700 text-xs font-bold mt-1">
+                                    <CheckCircle2 className="w-3 h-3" /> 例句
+                                </span>
+                                <button 
+                                    onClick={handlePlaySentenceAudio}
+                                    disabled={sentenceAudioPlaying}
+                                    className="p-1 text-yellow-600/70 hover:text-yellow-700 hover:bg-yellow-100 rounded-full transition-colors"
+                                    title="朗读例句"
+                                    aria-label="朗读例句"
+                                >
+                                     {sentenceAudioPlaying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+                                </button>
+                             </div>
                              <p className="text-slate-700 text-sm italic mb-1">
                                 "{hanziData.exampleSentence}"
                              </p>
-                             <p className="text-slate-500 text-xs pl-1">
-                                {hanziData.exampleSentenceEn}
-                             </p>
+                             
+                             <div className="flex items-start justify-between gap-2 mt-1 pl-1">
+                                <p className="text-slate-500 text-xs">
+                                    {hanziData.exampleSentenceEn}
+                                </p>
+                                <button 
+                                    onClick={handlePlaySentenceEnAudio}
+                                    disabled={sentenceEnAudioPlaying}
+                                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors shrink-0"
+                                    title="朗读英文"
+                                    aria-label="朗读英文翻译"
+                                >
+                                    {sentenceEnAudioPlaying ? <Loader2 className="w-3 h-3 animate-spin" /> : <Volume2 className="w-3 h-3" />}
+                                </button>
+                             </div>
                         </div>
                     </>
                 ) : (
